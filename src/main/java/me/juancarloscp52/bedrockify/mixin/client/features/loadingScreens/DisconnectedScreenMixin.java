@@ -2,14 +2,14 @@ package me.juancarloscp52.bedrockify.mixin.client.features.loadingScreens;
 
 import me.juancarloscp52.bedrockify.client.BedrockifyClient;
 import me.juancarloscp52.bedrockify.client.features.loadingScreens.LoadingScreenWidget;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.DisconnectedScreen;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.TitleScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.network.DisconnectionInfo;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.DisconnectedScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.network.DisconnectionDetails;
+import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -18,17 +18,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(DisconnectedScreen.class)
-public class DisconnectedScreenMixin extends Screen {
+public abstract class DisconnectedScreenMixin extends ExtendScreenMixin {
 
-    @Shadow @Final private Text buttonLabel;
+    @Shadow @Final private Component buttonText;
     @Shadow @Final private Screen parent;
-    @Shadow @Final private static Text TO_TITLE_TEXT;
-    @Shadow @Final private DisconnectionInfo info;
-
-
-    protected DisconnectedScreenMixin(Text title) {
-        super(title);
-    }
+    @Shadow @Final private static Component TO_TITLE;
+    @Shadow @Final private DisconnectionDetails details;
 
     /**
      * Move the Back to Menu button down.
@@ -36,8 +31,8 @@ public class DisconnectedScreenMixin extends Screen {
     @Inject(method = "init", at=@At("HEAD"), cancellable = true)
     public void init(CallbackInfo ci){
         if(BedrockifyClient.getInstance().settings.isLoadingScreenEnabled()){
-            ButtonWidget.Builder buttonWidget = this.client.isMultiplayerEnabled() ? ButtonWidget.builder(this.buttonLabel, button -> this.client.setScreen(this.parent)) : ButtonWidget.builder(TO_TITLE_TEXT, button -> this.client.setScreen(new TitleScreen()));
-            this.addDrawableChild(buttonWidget.position(this.width / 2 - 100, (int) Math.ceil(MinecraftClient.getInstance().getWindow().getScaledHeight() * 0.75D)).width(200).build());
+            Button.Builder buttonWidget = this.minecraft.allowsMultiplayer() ? Button.builder(this.buttonText, button -> this.minecraft.setScreen(this.parent)) : Button.builder(TO_TITLE, button -> this.minecraft.setScreen(new TitleScreen()));
+            this.addRenderableWidget(buttonWidget.pos(this.width / 2 - 100, (int) Math.ceil(Minecraft.getInstance().getWindow().getGuiScaledHeight() * 0.75D)).width(200).build());
             ci.cancel();
         }
     }
@@ -45,10 +40,10 @@ public class DisconnectedScreenMixin extends Screen {
      * Renders the loading screen widget.
      */
     @Override
-    public void render(DrawContext drawContext, int mouseX, int mouseY, float delta) {
-        super.render(drawContext, mouseX, mouseY, delta);
+    public void bedrockify$screenRender_AtHead(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float alpha, CallbackInfo ci) {
+        super.bedrockify$screenRender_AtHead(drawContext, mouseX, mouseY, alpha, ci);
         if(!BedrockifyClient.getInstance().settings.isLoadingScreenEnabled())
             return;
-        LoadingScreenWidget.getInstance().render(drawContext, width / 2, height / 2, this.title, this.info.reason(), -1);
+        LoadingScreenWidget.getInstance().render(drawContext, width / 2, height / 2, this.title, this.details.reason(), -1);
     }
 }

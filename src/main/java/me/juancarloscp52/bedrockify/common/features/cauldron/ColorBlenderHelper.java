@@ -1,10 +1,10 @@
 package me.juancarloscp52.bedrockify.common.features.cauldron;
 
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.DyedColorComponent;
-import net.minecraft.item.DyeItem;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.tags.ItemTags;
 
 import java.util.Arrays;
 import java.util.List;
@@ -17,7 +17,7 @@ public final class ColorBlenderHelper {
     }
 
     /**
-     * The mostly same as {@link DyedColorComponent#setColor(ItemStack, List)}.<br>
+     * The mostly same as {@link DyedItemColor#applyDyes(ItemStack, List)}.<br>
      * Blend the color, and set it as the {@link ItemStack} color.
      *
      * @param base   The base stack of DyeableItem.
@@ -25,25 +25,26 @@ public final class ColorBlenderHelper {
      * @return Blended item stack.
      */
     public static ItemStack blendColors(ItemStack base, int... colors) {
-        if (!base.isIn(ItemTags.DYEABLE)) {
+        //TODO: Previously Dyeable item tag, was changed to CAULDRON_CAN_REMOVE_DYE, for now it has the same items, probably for the future we should register our own item tag.
+        if (!base.is(ItemTags.CAULDRON_CAN_REMOVE_DYE)) {
             return base;
         }
-        DyedColorComponent dyedColorComponent = base.get(DataComponentTypes.DYED_COLOR);
+        DyedItemColor dyedColorComponent = base.get(DataComponents.DYED_COLOR);
 
         final int[] blendArray;
         if (dyedColorComponent != null) {
             blendArray = Arrays.copyOf(colors, colors.length + 1);
-            blendArray[blendArray.length - 1] = DyedColorComponent.getColor(base, 0xFFA06540);
+            blendArray[blendArray.length - 1] = dyedColorComponent.rgb();
         } else {
             blendArray = colors;
         }
 
-        base.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(blendColors(blendArray)));
+        base.set(DataComponents.DYED_COLOR, new DyedItemColor(blendColors(blendArray)));
         return base;
     }
 
     /**
-     * This logic is based on {@link DyedColorComponent#setColor(ItemStack, List)}.
+     * This logic is based on {@link DyedItemColor#applyDyes(ItemStack, List)}.
      *
      * @param blender Target colors to mix.
      * @return The blended color.
@@ -73,10 +74,7 @@ public final class ColorBlenderHelper {
         final int resultGreen = (int) (normalizedGreen * peekMul / peek);
         final int resultBlue = (int) (normalizedBlue * peekMul / peek);
 
-        return resultRed << 16 | resultGreen << 8 | resultBlue;
+        return ARGB.color(resultRed, resultGreen, resultBlue);
     }
 
-    public static int fromDyeItem(DyeItem item) {
-        return item.getColor().getEntityColor();
-    }
 }
