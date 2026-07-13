@@ -41,7 +41,7 @@ public class ConnectScreenMixin extends Screen {
     @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;centeredText(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V"))
     public void drawLoadingScreenWidget(GuiGraphicsExtractor instance, Font textRenderer, Component text, int x, int y, int color, Operation<Void> original) {
         if(BedrockifyClient.getInstance().settings.isLoadingScreenEnabled()){
-            LoadingScreenWidget.getInstance().render(instance, Minecraft.getInstance().getWindow().getGuiScaledWidth() / 2, Minecraft.getInstance().getWindow().getGuiScaledHeight() / 2 - 7, Component.literal(text.getString()), null, -1);
+            LoadingScreenWidget.getInstance().render(instance, Minecraft.getInstance().getWindow().getGuiScaledWidth() / 2, Minecraft.getInstance().getWindow().getGuiScaledHeight() / 2, Component.literal(text.getString()), null, -1);
         }else{
             original.call(instance, textRenderer, text, x, y, color);
         }
