@@ -103,15 +103,28 @@ public class LoadingScreenWidget {
     public void render(GuiGraphicsExtractor drawContext, int width, int height, Component title, Component message, int progress) {
         Minecraft client = Minecraft.getInstance();
 
-        logoDrawer.extractRenderState(drawContext,client.getWindow().getGuiScaledWidth(),1,(height/2) - (89 / 2));
-        renderLoadingWidget(drawContext, width, height);
+        // Keep Minecraft logo in original position
+        logoDrawer.extractRenderState(drawContext, client.getWindow().getGuiScaledWidth(), 1, (height/2) - (89 / 2));
+
+        // Move everything else up 7 pixels
+        int yOffset = -7;
+
+        renderLoadingWidget(drawContext, width, height + yOffset);
 
         Font textRenderer = Minecraft.getInstance().font;
-        drawContext.text(textRenderer, title, width - textRenderer.width(title) / 2, height - 9 / 2 - 32, ARGB.opaque(76 | (76 << 8) | (76 << 16)),false);
-        renderTextBody(drawContext, width, height, message, textRenderer);
+        drawContext.text(
+            textRenderer,
+            title,
+            width - textRenderer.width(title) / 2,
+            height - 9 / 2 - 32 + yOffset,
+            ARGB.opaque(76 | (76 << 8) | (76 << 16)),
+            false
+        );
+
+        renderTextBody(drawContext, width, height + yOffset, message, textRenderer);
 
         if (progress >= 0) {
-            renderLoadingBar(drawContext, width, height, progress);
+            renderLoadingBar(drawContext, width, height + yOffset, progress);
         }
     }
 
